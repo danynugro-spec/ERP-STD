@@ -1,0 +1,1396 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ERP Penggilingan Padi PRO+ v2.1.1 — CV. Setia Dadi</title>
+<meta name="description" content="Sistem Manajemen ERP Penggilingan Padi CV. Setia Dadi">
+<meta name="theme-color" content="#16A34A">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ERP Setia Dadi">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  :root{
+    --paper:#F5F6F8;
+    --paper-2:#EEF1F4;
+    --ink:#1F2430;
+    --ink-soft:#6B7280;
+    --rice-green:#16A34A;
+    --rice-green-dark:#15803D;
+    --gold:#F59E0B;
+    --gold-soft:#FEF3C7;
+    --red:#DC2626;
+    --line:#E5E7EB;
+    --white:#FFFFFF;
+    font-family:'Inter','Segoe UI',system-ui,-apple-system,sans-serif;
+  }
+  /* ── DARK MODE ──────────────────────────────────────────────
+     Override variabel CSS saat [data-theme="dark"] aktif di <html>.
+     Light mode (default, tanpa atribut) TIDAK berubah sama sekali —
+     seluruh tampilan asli tetap identik untuk user yang tidak
+     mengaktifkan mode gelap. */
+  html[data-theme="dark"]{
+    --paper:#15181F;
+    --paper-2:#1C212B;
+    --ink:#E8EAED;
+    --ink-soft:#9CA3AF;
+    --rice-green:#22C55E;
+    --rice-green-dark:#16A34A;
+    --gold:#FBBF24;
+    --gold-soft:#3A2F12;
+    --red:#F87171;
+    --line:#2D333E;
+    --white:#1C212B;
+  }
+  html[data-theme="dark"] body{ background:var(--paper); color:var(--ink); }
+  html[data-theme="dark"] img:not(.logo-img,.seal img){ filter:brightness(.92) contrast(1.05); }
+  html[data-theme="dark"] .kpi, html[data-theme="dark"] .card, html[data-theme="dark"] table{
+    box-shadow:0 1px 3px rgba(0,0,0,.4);
+  }
+  html[data-theme="dark"] input, html[data-theme="dark"] select, html[data-theme="dark"] textarea{
+    background:var(--paper-2); color:var(--ink); border-color:var(--line);
+  }
+  #darkModeToggle{ width:100%; }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Inter','Segoe UI',system-ui,-apple-system,sans-serif;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  .mono{font-family:'JetBrains Mono','SF Mono','Courier New',monospace;}
+
+  /* ============ LOGIN ============ */
+  #loginScreen{
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:var(--paper);
+    padding:20px;
+  }
+  .login-card{
+    background:var(--white);
+    border:1px solid var(--line);
+    border-radius:16px;
+    box-shadow:0 4px 24px rgba(15,23,42,0.06);
+    width:100%;
+    max-width:400px;
+    padding:40px 36px;
+  }
+  .grain-mark{
+    width:64px; height:64px; margin:0 auto 16px;
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    overflow:hidden;
+    border:1px solid var(--line);
+  }
+  .grain-mark img{ width:100%; height:100%; object-fit:cover; }
+  .login-card h1{
+    text-align:center;
+    font-size:1.35rem;
+    font-weight:800;
+    letter-spacing:-0.01em;
+    color:var(--ink);
+    margin-bottom:4px;
+  }
+  .login-card .sub{
+    text-align:center;
+    font-size:0.82rem;
+    color:var(--ink-soft);
+    margin-bottom:28px;
+  }
+  .field{margin-bottom:16px;}
+  .field label{
+    display:block;
+    font-size:0.78rem;
+    font-weight:600;
+    color:var(--ink-soft);
+    margin-bottom:6px;
+  }
+  .field input, .field select{
+    width:100%;
+    padding:11px 14px;
+    border:1px solid var(--line);
+    border-radius:10px;
+    background:var(--white);
+    font-family:inherit;
+    font-size:0.92rem;
+    color:var(--ink);
+    transition:border-color .12s ease, box-shadow .12s ease;
+  }
+  .field input:focus, .field select:focus{
+    outline:none;
+    border-color:var(--rice-green);
+    box-shadow:0 0 0 3px rgba(22,163,74,0.12);
+  }
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    border:none; border-radius:10px;
+    padding:10px 18px;
+    font-family:inherit;
+    font-size:0.88rem;
+    font-weight:600;
+    cursor:pointer;
+    transition:transform .06s ease, box-shadow .15s ease, background .15s ease, opacity .12s ease;
+  }
+  .btn:active{transform:scale(0.98);}
+  .btn:focus-visible{outline:2px solid var(--rice-green); outline-offset:2px;}
+  .btn-primary{
+    background:var(--rice-green);
+    color:var(--white);
+    width:100%;
+    padding:12px 20px;
+    margin-top:6px;
+    box-shadow:0 1px 2px rgba(0,0,0,0.05);
+  }
+  .btn-primary:hover{background:var(--rice-green-dark);}
+  .login-error{
+    color:var(--red);
+    font-size:0.82rem;
+    margin-top:10px;
+    text-align:center;
+    min-height:1.2em;
+  }
+  .login-hint{
+    margin-top:22px;
+    padding-top:16px;
+    border-top:1px solid var(--line);
+    font-size:0.78rem;
+    color:var(--ink-soft);
+    line-height:1.7;
+  }
+  .login-hint b{color:var(--ink); font-weight:600;}
+
+  /* ============ APP SHELL ============ */
+  #app{display:none; min-height:100vh;}
+  #app.active{display:flex;}
+
+  /* ═══════════════════════════════════════════════════════════
+     SPRINT 17A — PROFESSIONAL LIGHT SIDEBAR
+     Default: Light Mode · Dark Mode via [data-theme=dark]
+     ═══════════════════════════════════════════════════════════ */
+
+  /* CSS Variables for Light / Dark switching */
+  :root{
+    --sb-bg:       #F8FAFC;
+    --sb-border:   #E2E8F0;
+    --sb-text:     #334155;
+    --sb-text-sec: #64748B;
+    --sb-text-ter: #94A3B8;
+    --sb-hover-bg: #EFF6FF;
+    --sb-hover-cl: #1D4ED8;
+    --sb-active-bg:#2563EB;
+    --sb-active-cl:#FFFFFF;
+    --sb-logo-bg:  #E0E7FF;
+    --sb-btn-bg:   #F1F5F9;
+    --sb-btn-bd:   #CBD5E1;
+    --sb-btn-cl:   #64748B;
+    --sb-grp-cl:   #94A3B8;
+    --sb-inp-bg:   #FFFFFF;
+    --sb-inp-bd:   #CBD5E1;
+    --sb-inp-cl:   #334155;
+    --sb-scrl:     #CBD5E1;
+  }
+  [data-theme="dark"]{
+    --sb-bg:       #1E293B;
+    --sb-border:   rgba(255,255,255,0.08);
+    --sb-text:     #CBD5E1;
+    --sb-text-sec: #94A3B8;
+    --sb-text-ter: #64748B;
+    --sb-hover-bg: rgba(255,255,255,0.07);
+    --sb-hover-cl: #E2E8F0;
+    --sb-active-bg:#2563EB;
+    --sb-active-cl:#FFFFFF;
+    --sb-logo-bg:  rgba(255,255,255,0.08);
+    --sb-btn-bg:   rgba(255,255,255,0.05);
+    --sb-btn-bd:   rgba(255,255,255,0.08);
+    --sb-btn-cl:   #94A3B8;
+    --sb-grp-cl:   rgba(255,255,255,0.35);
+    --sb-inp-bg:   rgba(255,255,255,0.06);
+    --sb-inp-bd:   rgba(255,255,255,0.1);
+    --sb-inp-cl:   #CBD5E1;
+    --sb-scrl:     rgba(255,255,255,0.15);
+  }
+
+  /* ── Sidebar shell ── */
+  .sidebar{
+    width:270px;
+    background:var(--sb-bg);
+    color:var(--sb-text);
+    border-right:1px solid var(--sb-border);
+    flex-shrink:0;
+    display:flex; flex-direction:column;
+    position:sticky; top:0; height:100vh;
+    z-index:200;
+    overflow:hidden;
+    transition:transform 200ms ease, background 250ms ease;
+    font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  }
+
+  /* ── Header ── */
+  .sb-header{
+    padding:16px 14px 12px;
+    border-bottom:1px solid var(--sb-border);
+    background:var(--sb-bg);
+  }
+  .sb-logo-row{ display:flex; align-items:center; gap:11px; }
+  .sb-logo-mark{
+    width:40px; height:40px; border-radius:10px;
+    background:var(--sb-logo-bg);
+    display:flex; align-items:center; justify-content:center;
+    overflow:hidden; flex-shrink:0;
+    box-shadow:0 1px 3px rgba(0,0,0,0.08);
+  }
+  .sb-logo-mark img{ width:100%; height:100%; object-fit:cover; }
+  .sb-brand{ flex:1; min-width:0; }
+  .sb-company{
+    font-size:0.82rem; font-weight:700; color:var(--sb-text);
+    letter-spacing:-0.01em;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .sb-product{
+    font-size:0.64rem; color:var(--sb-text-sec);
+    line-height:1.5; margin-top:1px;
+  }
+  .sb-ver{
+    font-size:0.6rem; color:var(--sb-text-ter);
+    margin-top:2px; letter-spacing:0.02em;
+  }
+  .sb-ver #appVersionBadge{
+    color:var(--sb-text-sec); font-weight:600;
+  }
+  .sb-role-row{ margin-top:10px; }
+  .sb-role-badge{
+    display:inline-flex; align-items:center; gap:4px;
+    font-size:0.63rem; font-weight:700;
+    letter-spacing:0.08em; text-transform:uppercase;
+    background:#EFF6FF; color:#1D4ED8;
+    padding:3px 9px; border-radius:5px;
+    border:1px solid #BFDBFE;
+  }
+  [data-theme="dark"] .sb-role-badge{
+    background:rgba(37,99,235,0.15); color:#93C5FD;
+    border-color:rgba(37,99,235,0.25);
+  }
+  .sidebar-brand{ display:none!important; }
+
+  /* ── Search ── */
+  .sb-search{
+    padding:10px 12px 8px;
+    border-bottom:1px solid var(--sb-border);
+  }
+  .sb-search-wrap{ position:relative; display:flex; align-items:center; }
+  .sb-search-ico{
+    position:absolute; left:9px; font-size:0.72rem;
+    color:var(--sb-text-ter); pointer-events:none;
+  }
+  .sb-search-inp{
+    width:100%;
+    background:var(--sb-inp-bg);
+    border:1px solid var(--sb-inp-bd);
+    border-radius:7px;
+    padding:7px 28px 7px 28px;
+    color:var(--sb-inp-cl); font-size:0.81rem;
+    outline:none;
+    transition:border-color 150ms, box-shadow 150ms;
+    box-shadow:0 1px 2px rgba(0,0,0,0.04);
+  }
+  .sb-search-inp::placeholder{ color:var(--sb-text-ter); }
+  .sb-search-inp:focus{
+    border-color:#3B82F6;
+    box-shadow:0 0 0 3px rgba(59,130,246,0.12);
+  }
+  .sb-search-x{
+    position:absolute; right:7px;
+    background:none; border:none;
+    color:var(--sb-text-ter);
+    cursor:pointer; font-size:0.7rem; padding:3px; line-height:1;
+    border-radius:3px; transition:background 120ms, color 120ms;
+  }
+  .sb-search-x:hover{ background:var(--sb-border); color:var(--sb-text); }
+
+  /* ── UI Refinement: home item ── */
+  .sb-item-home{
+    margin:6px 8px 4px;
+    border-radius:9px;
+    font-weight:600;
+    background:rgba(37,99,235,0.07);
+    border:1px solid rgba(37,99,235,0.12);
+    color:var(--sb-text);
+  }
+  .sb-item-home:hover{
+    background:rgba(37,99,235,0.13);
+    border-color:rgba(37,99,235,0.25);
+    color:var(--sb-hover-cl);
+  }
+  .sb-item-home.active{
+    background:var(--sb-active-bg);
+    border-color:transparent;
+    color:#fff;
+  }
+
+  /* ── Refinement: group spacing ── */
+  .sb-grp{ margin:0 0 2px; }
+  .sb-grp + .sb-grp{ border-top:1px solid var(--sb-border); margin-top:2px; padding-top:2px; }
+
+  /* ── Refinement: group header ── */
+  .sb-grp-hdr{
+    display:flex; align-items:center; gap:7px;
+    padding:9px 12px 6px 12px;
+    cursor:pointer; user-select:none;
+    color:var(--sb-grp-cl);
+    font-size:0.68rem; font-weight:800;
+    letter-spacing:0.07em; text-transform:uppercase;
+    transition:color 120ms, background 120ms;
+    border-radius:6px;
+    margin:0 6px;
+  }
+  .sb-grp-hdr:hover{
+    color:var(--sb-text-sec);
+    background:var(--sb-hover-bg);
+  }
+  .grp-ico{ font-size:0.82rem; width:18px; text-align:center; }
+  .grp-lbl{ flex:1; }
+  .grp-arr{
+    font-size:0.6rem; opacity:0.55;
+    transition:transform 200ms ease;
+  }
+
+  /* ── Refinement: nav items ── */
+  .nav-item{
+    display:flex; align-items:center; gap:9px;
+    padding:7px 12px 7px 16px;
+    margin:1px 8px;
+    border-radius:8px;
+    color:var(--sb-text);
+    font-size:0.83rem; font-weight:500;
+    cursor:pointer;
+    transition:background 140ms ease, color 140ms ease, border-color 140ms ease;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    border:1px solid transparent;
+  }
+  .nav-item:hover{
+    background:var(--sb-hover-bg);
+    color:var(--sb-hover-cl);
+    border-color:rgba(37,99,235,0.15);
+  }
+  .nav-item.active{
+    background:var(--sb-active-bg);
+    color:var(--sb-active-cl);
+    font-weight:600;
+    border-radius:10px;
+    box-shadow:0 2px 8px rgba(37,99,235,0.22);
+    border-color:transparent;
+  }
+  .ni-ico{
+    font-size:0.95rem; width:20px; text-align:center;
+    flex-shrink:0; line-height:1;
+  }
+  .ni-lbl{ flex:1; overflow:hidden; text-overflow:ellipsis; }
+
+  /* secondary items */
+  .ni-sec{
+    font-size:0.78rem;
+    padding-left:24px;
+    color:var(--sb-text-sec);
+    margin:0px 8px;
+  }
+  .ni-sec:hover{ color:var(--sb-hover-cl); }
+  .ni-sec.active{ color:var(--sb-active-cl); border-radius:10px; }
+  .nav-item .num{ display:none; }
+
+  /* ── Collapse/expand ── */
+  .sb-grp-body{
+    max-height:600px; overflow:hidden;
+    transition:max-height 160ms ease-out, opacity 130ms ease;
+    opacity:1;
+  }
+  .sb-grp[data-open="0"] .sb-grp-body{ max-height:0; opacity:0; }
+  .sb-grp[data-open="0"] .grp-arr{ transform:rotate(-90deg); }
+
+  /* ── Nav ── */
+  .sb-nav{
+    flex:1; overflow-y:auto; overflow-x:hidden;
+    padding:8px 0 6px;
+    scrollbar-width:thin;
+    scrollbar-color:var(--sb-scrl) transparent;
+  }
+  .sb-nav::-webkit-scrollbar{ width:4px; }
+  .sb-nav::-webkit-scrollbar-thumb{
+    background:var(--sb-scrl); border-radius:4px;
+  }
+  .sb-nav::-webkit-scrollbar-track{ background:transparent; }
+
+  /* Dashboard solo item */
+  .sb-solo{ margin:2px 8px 6px; }
+
+  /* Nav items */
+  .nav-item{
+    display:flex; align-items:center; gap:9px;
+    padding:8px 12px 8px 14px;
+    margin:1px 8px;
+    border-radius:8px;
+    color:var(--sb-text);
+    font-size:0.84rem; font-weight:500;
+    cursor:pointer;
+    transition:background 150ms ease, color 150ms ease, box-shadow 150ms ease;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    border:1px solid transparent;
+  }
+  .nav-item:hover{
+    background:var(--sb-hover-bg);
+    color:var(--sb-hover-cl);
+    border-color:#BFDBFE;
+  }
+  [data-theme="dark"] .nav-item:hover{ border-color:transparent; }
+  .nav-item.active{
+    background:var(--sb-active-bg);
+    color:var(--sb-active-cl);
+    font-weight:600;
+    border-radius:10px;
+    box-shadow:0 2px 8px rgba(37,99,235,0.25);
+    border-color:transparent;
+  }
+  .ni-ico{
+    font-size:1rem; width:20px; text-align:center;
+    flex-shrink:0; line-height:1;
+  }
+  .nav-item.active .ni-ico{ filter:none; }
+  .ni-lbl{ flex:1; overflow:hidden; text-overflow:ellipsis; }
+
+  /* Secondary (sub) items */
+  .ni-sec{
+    font-size:0.79rem;
+    padding-left:28px;
+    color:var(--sb-text-sec);
+    margin:0px 8px;
+    border-radius:6px;
+  }
+  .ni-sec:hover{ color:var(--sb-hover-cl); }
+  .ni-sec.active{ color:var(--sb-active-cl); border-radius:10px; }
+  .nav-item .num{ display:none; }
+
+  /* ── Group headers ── */
+  .sb-grp{ margin:6px 0 2px; }
+  .sb-grp-hdr{
+    display:flex; align-items:center; gap:6px;
+    padding:6px 14px 4px;
+    cursor:pointer; user-select:none;
+    color:var(--sb-grp-cl);
+    font-size:0.67rem; font-weight:700;
+    letter-spacing:0.09em; text-transform:uppercase;
+    transition:color 120ms;
+  }
+  .sb-grp-hdr:hover{ color:var(--sb-text-sec); }
+  .grp-ico{ font-size:0.8rem; }
+  .grp-lbl{ flex:1; }
+  .grp-arr{
+    font-size:0.52rem; transition:transform 200ms ease;
+    opacity:0.6;
+  }
+
+  /* Collapse/expand */
+  .sb-grp-body{
+    max-height:600px; overflow:hidden;
+    transition:max-height 150ms ease-out, opacity 120ms ease;
+    opacity:1;
+  }
+  .sb-grp[data-open="0"] .sb-grp-body{ max-height:0; opacity:0; }
+  .sb-grp[data-open="0"] .grp-arr{ transform:rotate(-90deg); }
+
+  /* Divider between groups */
+  .sb-grp + .sb-grp > .sb-grp-hdr{ border-top:none; }
+
+  /* Search */
+  .sb-hidden{ display:none!important; }
+  .sb-no-results{
+    text-align:center; padding:24px 16px;
+    color:var(--sb-text-ter); font-size:0.82rem;
+  }
+
+  /* ── Footer ── */
+  .sb-foot{
+    border-top:1px solid var(--sb-border);
+    padding:10px 12px 14px;
+    background:var(--sb-bg);
+  }
+  .sidebar-foot{ display:none!important; }
+  .sb-foot-info{ margin-bottom:8px; }
+  .sb-foot-user{
+    font-size:0.75rem; font-weight:600;
+    color:var(--sb-text);
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .sb-foot-store{
+    font-size:0.64rem; color:var(--sb-text-ter);
+    margin-top:2px;
+  }
+  .sb-foot-btns{ display:flex; gap:4px; flex-wrap:wrap; }
+  .sb-btn{
+    background:var(--sb-btn-bg);
+    border:1px solid var(--sb-btn-bd);
+    color:var(--sb-btn-cl);
+    padding:5px 9px; border-radius:6px;
+    font-size:0.78rem; cursor:pointer;
+    transition:background 150ms, color 150ms, border-color 150ms;
+    line-height:1;
+  }
+  .sb-btn:hover{
+    background:var(--sb-hover-bg);
+    border-color:#93C5FD;
+    color:var(--sb-hover-cl);
+  }
+  .sb-btn-out{
+    margin-left:auto;
+    border-color:#FECACA; color:#EF4444;
+    background:#FFF5F5;
+  }
+  .sb-btn-out:hover{ background:#FEE2E2; color:#DC2626; }
+  [data-theme="dark"] .sb-btn-out{
+    border-color:rgba(239,68,68,0.3); color:rgba(239,68,68,0.6);
+    background:transparent;
+  }
+
+  /* ── Overlay ── */
+  .sidebar-overlay{
+    display:none; position:fixed; inset:0;
+    background:rgba(15,23,42,0.4); z-index:999;
+    backdrop-filter:blur(2px);
+  }
+  .sidebar-overlay.show{ display:block; }
+
+  .main{
+    flex:1; min-width:0;
+    display:flex; flex-direction:column;
+    height:100vh; overflow:hidden;
+  }
+  .topbar{
+    background:var(--white);
+    border-bottom:1px solid var(--line);
+    padding:16px 28px;
+    display:flex; align-items:center; justify-content:space-between;
+    flex-shrink:0;
+  }
+  .topbar h1{
+    font-size:1.2rem; font-weight:700; letter-spacing:-0.01em; color:var(--ink);
+  }
+  .topbar .breadcrumb{
+    font-size:0.72rem; color:var(--ink-soft); font-weight:600; text-transform:uppercase; letter-spacing:0.06em;
+    margin-bottom:2px;
+  }
+  .topbar-right{display:flex; align-items:center; gap:10px;}
+  .topbar-date{
+    font-family:'JetBrains Mono','SF Mono','Courier New',monospace;
+    font-size:0.78rem; color:var(--ink-soft);
+    background:var(--paper-2);
+    padding:7px 12px; border-radius:8px;
+  }
+  .menu-toggle{
+    display:none;
+    width:38px; height:38px;
+    border:1px solid var(--line); border-radius:8px;
+    background:var(--white); color:var(--ink);
+    align-items:center; justify-content:center;
+    font-size:1.2rem; cursor:pointer; flex-shrink:0;
+  }
+  .sidebar-overlay{
+    display:none;
+    position:fixed; inset:0; background:rgba(15,23,42,0.4);
+    z-index:199;
+  }
+  .sidebar-overlay.show{display:block;}
+
+  .content{
+    flex:1; overflow-y:auto;
+    padding:24px 28px 60px;
+  }
+
+  .page{display:none;}
+  .page.active{display:block; animation:fadeIn .25s ease;}
+  @keyframes fadeIn{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);}}
+
+  /* ============ CARDS / TABLES / SHARED ============ */
+  .card{
+    background:var(--white);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:20px 22px;
+    margin-bottom:20px;
+  }
+  .card h3{
+    font-size:0.98rem; font-weight:700; color:var(--ink);
+    margin-bottom:14px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .card h3 .tag{
+    font-family:'JetBrains Mono','SF Mono','Courier New',monospace;
+    font-size:0.68rem;
+    background:var(--paper-2); color:var(--ink-soft);
+    padding:3px 8px; border-radius:6px; font-weight:600;
+  }
+  .grid{display:grid; gap:16px;}
+  .grid-2{grid-template-columns:repeat(2,1fr);}
+  .grid-3{grid-template-columns:repeat(3,1fr);}
+  .grid-4{grid-template-columns:repeat(4,1fr);}
+  @media (max-width:1200px) and (min-width:761px){
+    .sidebar{ width:250px; }
+  }
+  @media (max-width:1000px){
+    .grid-2, .grid-3, .grid-4{grid-template-columns:repeat(2,1fr);}
+  }
+  @media (max-width:760px){
+    .menu-toggle{display:flex;}
+    .sidebar{
+      position:fixed; left:0; top:0; height:100vh;
+      transform:translateX(-100%);
+      transition:transform .22s ease;
+      box-shadow:8px 0 24px rgba(0,0,0,0.2);
+    }
+    .sidebar.open{transform:translateX(0);}
+    .grid-2, .grid-3, .grid-4{grid-template-columns:1fr;}
+    .topbar{padding:12px 14px;}
+    .topbar h1{font-size:1.05rem;}
+    .topbar-date{display:none;}
+    .content{padding:14px 12px 50px;}
+    .card{padding:14px 14px;}
+    .form-row{flex-direction:column; align-items:stretch;}
+    .form-row .field{min-width:0;}
+    .modal{padding:18px 16px; max-width:100%;}
+    table{font-size:0.8rem;}
+    thead th, tbody td{padding:7px 6px;}
+    .doc{padding:18px;}
+    .kpi .value{font-size:1.15rem;}
+
+    /* Mobile card view: hide tabel biasa, tampilkan .m-card */
+    .m-card-wrap .table-wrap { display:none; }
+    .m-card-wrap .m-cards { display:flex; flex-direction:column; gap:10px; margin-top:12px; }
+  }
+  @media (min-width:761px){
+    /* Di layar lebar: sembunyikan card view, tampilkan tabel */
+    .m-card-wrap .m-cards { display:none; }
+    .m-card-wrap .table-wrap { display:block; }
+  }
+
+  /* Mobile transaction card style */
+  .m-card {
+    background:var(--white);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:14px;
+  }
+  .m-card .m-card-head {
+    display:flex; justify-content:space-between; align-items:flex-start;
+    margin-bottom:10px; gap:8px;
+  }
+  .m-card .m-card-ref {
+    font-family:'JetBrains Mono','SF Mono','Courier New',monospace;
+    font-size:0.78rem; color:var(--ink-soft);
+  }
+  .m-card .m-card-name { font-weight:700; font-size:0.95rem; color:var(--ink); }
+  .m-card .m-card-amount {
+    font-family:'JetBrains Mono','SF Mono','Courier New',monospace;
+    font-weight:700; font-size:1rem; color:var(--ink); white-space:nowrap;
+  }
+  .m-card .m-card-rows { font-size:0.82rem; color:var(--ink-soft); margin-bottom:10px; }
+  .m-card .m-card-rows span { color:var(--ink); font-weight:600; }
+  .m-card .m-card-actions { display:flex; gap:6px; flex-wrap:wrap; }
+
+  .kpi{
+    background:var(--white);
+    border:1px solid var(--line);
+    border-left:3px solid var(--rice-green);
+    border-radius:12px;
+    padding:16px 18px;
+  }
+  .kpi.gold{border-left-color:var(--gold);}
+  .kpi.red{border-left-color:var(--red);}
+  .kpi .label{
+    font-size:0.74rem; font-weight:600;
+    color:var(--ink-soft); margin-bottom:8px;
+  }
+  .kpi .value{
+    font-family:'JetBrains Mono','SF Mono','Courier New',monospace;
+    font-size:1.4rem; font-weight:700; color:var(--ink);
+  }
+  .kpi .value.neg{color:var(--red);}
+  .kpi .sub{font-size:0.74rem; color:var(--ink-soft); margin-top:4px;}
+
+  table{width:100%; border-collapse:collapse; font-size:0.86rem;}
+  thead th{
+    background:var(--paper-2);
+    color:var(--ink-soft);
+    text-align:left; padding:10px 12px;
+    font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.04em;
+    white-space:nowrap;
+  }
+  thead tr:first-child th:first-child{border-radius:8px 0 0 8px;}
+  thead tr:first-child th:last-child{border-radius:0 8px 8px 0;}
+  tbody td{
+    padding:10px 12px;
+    border-bottom:1px solid var(--line);
+    vertical-align:middle;
+  }
+  tbody tr:hover{background:var(--paper-2);}
+  tbody tr.total-row td{
+    font-weight:700; background:var(--gold-soft);
+    border-bottom:none;
+  }
+  .num-cell{font-family:'JetBrains Mono','SF Mono','Courier New',monospace; text-align:right; white-space:nowrap; font-size:0.82rem;}
+  .table-wrap{overflow-x:auto; -webkit-overflow-scrolling:touch;}
+  table{border-collapse:collapse; width:100%; min-width:max-content;}
+  thead th{white-space:nowrap; font-size:0.72rem; padding:8px 10px;}
+  tbody td{padding:8px 10px; font-size:0.85rem;}
+  .table-wrap{overflow-x:auto;}
+
+  /* ============ DOWNLOAD DROPDOWN ============ */
+  .dl-wrap{ position:relative; display:inline-block; }
+  .dl-btn{ display:flex; align-items:center; gap:6px; }
+  .dl-btn .dl-caret{ font-size:0.7rem; opacity:0.7; }
+  .dl-menu{
+    display:none; position:fixed;
+    background:var(--white); border:1px solid var(--line);
+    border-radius:10px; box-shadow:0 6px 20px rgba(15,23,42,0.14);
+    min-width:150px; z-index:1100; padding:4px;
+    /* BUG-002 FIX: z-index dinaikkan dari 600 ke 1100. Sebelumnya, dropdown
+       unduh ini selalu berada DI BAWAH .modal-overlay (z-index:1000) karena
+       elemen dropdown di-append ke document.body, terpisah dari modal yang
+       memunculkannya. Saat tombol "Unduh" diklik di dalam modal (seperti pada
+       Kuitansi), dropdown PDF/JPEG memang muncul di DOM, tapi secara visual
+       tertutup oleh konten modal di atasnya — klik pada area itu jatuh ke
+       konten modal, bukan ke tombol dropdown. Inilah akar dari laporan
+       "tombol Unduh tidak berfungsi": dropdown-nya sendiri tidak bisa diklik
+       sama sekali saat modal aktif, terlepas dari logika unduh di baliknya. */
+  }
+  .dl-menu.open{ display:block; }
+  .dl-menu button{
+    display:flex; align-items:center; gap:8px;
+    width:100%; text-align:left; background:none; border:none;
+    border-radius:7px; padding:8px 12px; font-family:inherit;
+    font-size:0.88rem; color:var(--ink); cursor:pointer; font-weight:500;
+  }
+  .dl-menu button:hover{ background:var(--paper-2); }
+  .action-sheet-overlay{
+    position:fixed; inset:0; z-index:500;
+    background:transparent;
+  }
+  .action-sheet{
+    position:fixed; z-index:501;
+    background:var(--white);
+    border:1px solid var(--line);
+    border-radius:14px;
+    box-shadow:0 8px 32px rgba(15,23,42,0.18);
+    padding:6px;
+    min-width:180px;
+    animation:asIn .12s ease;
+  }
+  @keyframes asIn{
+    from{opacity:0; transform:scale(0.94) translateY(-4px);}
+    to{opacity:1; transform:scale(1) translateY(0);}
+  }
+  .action-sheet-title{
+    font-size:0.72rem; font-weight:700; text-transform:uppercase;
+    letter-spacing:0.04em; color:var(--ink-soft);
+    padding:6px 10px 4px; border-bottom:1px solid var(--line); margin-bottom:4px;
+  }
+  .action-sheet button{
+    display:flex; align-items:center; gap:8px;
+    width:100%; text-align:left;
+    background:none; border:none; border-radius:8px;
+    padding:9px 12px; font-family:inherit; font-size:0.88rem;
+    color:var(--ink); cursor:pointer; font-weight:500;
+  }
+  .action-sheet button:hover{ background:var(--paper-2); }
+  .action-sheet button.danger{ color:var(--red); }
+  .action-sheet button.danger:hover{ background:#FEE2E2; }
+  .action-sheet hr{ border:none; border-top:1px solid var(--line); margin:4px 0; }
+
+  /* Clickable row style */
+  .tr-clickable{ cursor:pointer; }
+  .tr-clickable:hover{ background:var(--paper-2) !important; }
+  .tr-clickable td:first-child{ border-left:2px solid transparent; }
+  .tr-clickable:hover td:first-child{ border-left-color:var(--rice-green); }
+  .table-sticky-first thead th:first-child,
+  .table-sticky-first tbody td:first-child{
+    position:sticky;
+    left:0;
+    z-index:2;
+    background:var(--white);
+  }
+  .table-sticky-first thead th:first-child{
+    background:var(--paper-2);
+    z-index:3;
+  }
+  /* Subtle shadow to show more content to the right */
+  .table-sticky-first thead th:first-child::after,
+  .table-sticky-first tbody td:first-child::after{
+    content:'';
+    position:absolute;
+    top:0; right:-8px; bottom:0;
+    width:8px;
+    background:linear-gradient(to right, rgba(0,0,0,0.06), transparent);
+    pointer-events:none;
+  }
+  .table-scroll-top{
+    overflow-x:auto; overflow-y:hidden;
+    height:14px; margin-bottom:3px;
+    border-radius:4px;
+    /* style the scrollbar itself */
+    scrollbar-width:thin;
+    scrollbar-color:var(--line) transparent;
+  }
+  .table-scroll-top::-webkit-scrollbar{ height:8px; }
+  .table-scroll-top::-webkit-scrollbar-thumb{ background:var(--line); border-radius:4px; }
+  .table-scroll-top::-webkit-scrollbar-track{ background:transparent; }
+  .table-scroll-top:hover::-webkit-scrollbar-thumb{ background:#CBD5E0; }
+
+  .form-row{display:flex; flex-wrap:wrap; gap:12px; align-items:flex-end; margin-bottom:14px;}
+  .form-row .field{flex:1; min-width:140px; margin-bottom:0;}
+  .form-actions{display:flex; gap:10px; margin-top:6px; flex-wrap:wrap;}
+
+  .btn-sm{padding:6px 12px; font-size:0.78rem; border-radius:8px;}
+  .btn-secondary{background:var(--white); color:var(--ink); border:1px solid var(--line);}
+  .btn-secondary:hover{background:var(--paper-2);}
+  .btn-danger{background:transparent; color:var(--red); border:1px solid #FECACA;}
+  .btn-danger:hover{background:var(--red); color:var(--white); border-color:var(--red);}
+
+  .badge{
+    display:inline-block; padding:3px 9px; border-radius:6px;
+    font-size:0.7rem; font-weight:700;
+  }
+  .badge.lunas{background:#DCFCE7; color:#15803D;}
+  .badge.belum{background:#FEE2E2; color:#B91C1C;}
+
+  .empty-state{
+    text-align:center; padding:36px 16px; color:var(--ink-soft);
+    font-size:0.88rem;
+  }
+  .empty-state .stamp{
+    display:inline-flex; align-items:center; justify-content:center;
+    width:46px; height:46px; border-radius:50%;
+    background:var(--paper-2); margin-bottom:10px;
+    font-size:1.3rem;
+  }
+
+  .toast{
+    position:fixed; bottom:24px; right:24px;
+    background:var(--ink); color:var(--white);
+    padding:12px 20px; border-radius:10px;
+    font-size:0.85rem; box-shadow:0 8px 24px rgba(0,0,0,0.18);
+    z-index:999; opacity:0; transform:translateY(10px);
+    transition:opacity .25s, transform .25s;
+    pointer-events:none;
+  }
+  .toast.show{opacity:1; transform:translateY(0);}
+
+  .seal{
+    display:inline-flex; align-items:center; justify-content:center;
+    width:64px; height:64px; border:1px solid var(--line);
+    border-radius:50%; overflow:hidden;
+    flex-shrink:0;
+  }
+  .seal img{ width:100%; height:100%; object-fit:cover; }
+
+  /* ============ MODAL ============ */
+  .modal-overlay{
+    position:fixed; inset:0; background:rgba(15,23,42,0.45);
+    display:none; align-items:center; justify-content:center; z-index:1000;
+    padding:20px;
+  }
+  .modal-overlay.show{display:flex;}
+  .modal{
+    background:var(--white); border-radius:16px; max-width:760px; width:100%;
+    max-height:90vh; overflow-y:auto; padding:24px 28px;
+    box-shadow:0 20px 60px rgba(15,23,42,0.2);
+  }
+  .modal h2{color:var(--ink); margin-bottom:4px; font-size:1.1rem; font-weight:700;}
+  .modal .modal-sub{font-size:0.78rem; color:var(--ink-soft); margin-bottom:18px;}
+
+  /* ============ PRINT TEMPLATE ============ */
+  .doc{
+    background:var(--white); border:1px solid var(--line); border-radius:14px;
+    padding:32px; max-width:640px; margin:0 auto;
+  }
+  .doc-head{
+    display:flex; justify-content:space-between; align-items:flex-start;
+    border-bottom:2px solid var(--line); padding-bottom:14px; margin-bottom:18px;
+  }
+  .doc-head h2{color:var(--ink); font-size:1.25rem; font-weight:700;}
+  .doc-head .doc-no{font-family:'JetBrains Mono','SF Mono','Courier New',monospace; color:var(--ink-soft); font-size:0.82rem; margin-top:4px;}
+  .doc table td, .doc table th{border-bottom:1px solid var(--line);}
+  .doc .doc-total-row td{font-weight:700; font-size:1.05rem; border-top:2px solid var(--ink); border-bottom:none;}
+  .doc-foot{margin-top:28px; display:flex; justify-content:space-between; font-size:0.82rem; color:var(--ink-soft);}
+  .doc-foot .sign{text-align:center;}
+  .doc-foot .sign .line{margin-top:48px; border-top:1px solid var(--ink); padding-top:6px;}
+
+  ::-webkit-scrollbar{width:10px; height:10px;}
+  ::-webkit-scrollbar-thumb{background:var(--line); border-radius:5px;}
+  ::-webkit-scrollbar-track{background:transparent;}
+
+  .help-text{font-size:0.78rem; color:var(--ink-soft); margin-top:-8px; margin-bottom:14px;}
+  .section-divider{
+    display:flex; align-items:center; gap:10px; margin:24px 0 14px;
+    font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.04em; color:var(--ink-soft);
+  }
+  .section-divider::after{content:""; flex:1; border-top:1px solid var(--line);}
+  select.role-select{cursor:pointer;}
+
+  .perm-locked{opacity:0.5; pointer-events:none; position:relative;}
+  .perm-note{font-size:0.72rem; color:var(--red); margin-top:6px;}
+</style>
+</head>
+<body>
+
+<!-- ================= LOGIN SCREEN ================= -->
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="grain-mark"><img id="loginLogo" alt="Logo CV. Setia Dadi"></div>
+    <h1>CV. Setia Dadi</h1>
+    <div class="sub">Sistem Manajemen Penggilingan Padi</div>
+    <form id="loginForm" onsubmit="return handleLogin(event)">
+      <div class="field">
+        <label for="loginUser">Username</label>
+        <input type="text" id="loginUser" autocomplete="username" placeholder="contoh: owner">
+      </div>
+      <div class="field">
+        <label for="loginPass">Password</label>
+        <input type="password" id="loginPass" autocomplete="current-password" placeholder="••••••••">
+      </div>
+      <button type="submit" class="btn btn-primary">Masuk</button>
+      <div class="login-error" id="loginError"></div>
+    </form>
+    <div class="login-hint">
+      <b>Akun demo:</b><br>
+      Owner &mdash; <span class="mono">owner / owner123</span><br>
+      Admin &mdash; <span class="mono">admin / admin123</span><br>
+      Kasir &mdash; <span class="mono">kasir / kasir123</span><br>
+      <span style="display:block; margin-top:8px;">Kelola akun di menu <b>Manajemen User</b> setelah masuk sebagai Owner.</span>
+    </div>
+    <button class="btn btn-secondary btn-sm" id="installAppBtnLogin" style="display:none; width:100%; margin-top:14px;" onclick="installApp()">📲 Install Aplikasi ke Perangkat</button>
+  </div>
+</div>
+
+<!-- ================= APP SHELL ================= -->
+<div id="app">
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar(false)"></div>
+  <aside class="sidebar" id="sidebarEl">
+
+    <!-- ── Sprint 16B Header ── -->
+    <div class="sb-header">
+      <div class="sb-logo-row">
+        <div class="sb-logo-mark"><img id="sidebarLogo" alt="Logo"></div>
+        <div class="sb-brand">
+          <div class="sb-company">CV. SETIA DADI</div>
+          <div class="sb-product">ERP Penggilingan Padi PRO+</div>
+          <div class="sb-ver"><span id="appVersionBadge">v2.2</span> · Sprint17A</div>
+        </div>
+      </div>
+      <div class="sb-role-row">
+        <span class="sb-role-badge" id="roleTag">OWNER</span>
+      </div>
+    </div>
+
+    <!-- ── Search ── -->
+    <div class="sb-search">
+      <div class="sb-search-wrap">
+        <span class="sb-search-ico">🔍</span>
+        <input type="text" id="sb16Search" class="sb-search-inp"
+          placeholder="Cari menu..." autocomplete="off"
+          oninput="sb16Search(this.value)">
+        <button class="sb-search-x" id="sb16SearchX" onclick="sb16SearchClear()" style="display:none">✕</button>
+      </div>
+    </div>
+
+    <!-- ── Navigation ── -->
+    <nav class="sb-nav" id="sb16Nav">
+
+      <!-- 1. Dashboard -->
+      <div class="nav-item sb-item-home" data-page="dashboard" data-kw="dashboard home ringkasan beranda">
+        <span class="ni-ico">🏠</span><span class="ni-lbl">Dashboard</span>
+      </div>
+
+      <!-- 2. MASTER DATA -->
+      <div class="sb-grp" id="sbg-master" data-open="1">
+        <div class="sb-grp-hdr" onclick="sb16ToggleGrp('sbg-master')">
+          <span class="grp-ico">🗂</span><span class="grp-lbl">Master Data</span><span class="grp-arr">▾</span>
+        </div>
+        <div class="sb-grp-body">
+          <div class="nav-item" data-page="masterBarang" data-kw="master barang item produk kode">
+            <span class="ni-ico">📦</span><span class="ni-lbl">Master Barang</span>
+          </div>
+          <div class="nav-item" data-page="jenisgabah" data-kw="jenis gabah varietas ciherang ir64 inpari">
+            <span class="ni-ico">🌾</span><span class="ni-lbl">Jenis Gabah</span>
+          </div>
+          <div class="nav-item" data-page="jenisberas" data-kw="jenis beras premium medium grade">
+            <span class="ni-ico">🍚</span><span class="ni-lbl">Jenis Beras</span>
+          </div>
+          <div class="nav-item" data-page="jenissamping" data-kw="jenis samping bekatul menir sekam produk">
+            <span class="ni-ico">🌿</span><span class="ni-lbl">Produk Samping</span>
+          </div>
+          <div class="nav-item" data-page="jenisbahanbaku" data-kw="bahan baku pk pecah kulit">
+            <span class="ni-ico">⚙️</span><span class="ni-lbl">Bahan Baku / PK</span>
+          </div>
+          <div class="nav-item" data-page="kendaraan" data-kw="kendaraan armada truk">
+            <span class="ni-ico">🚛</span><span class="ni-lbl">Kendaraan</span>
+          </div>
+          <div class="nav-item" data-page="supplier" data-kw="supplier pemasok vendor petani">
+            <span class="ni-ico">🏪</span><span class="ni-lbl">Master Supplier</span>
+          </div>
+          <div class="nav-item" data-page="pelanggan" data-kw="pelanggan customer toko pembeli">
+            <span class="ni-ico">👥</span><span class="ni-lbl">Master Pelanggan</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. PEMBELIAN -->
+      <div class="sb-grp" id="sbg-beli" data-open="1">
+        <div class="sb-grp-hdr" onclick="sb16ToggleGrp('sbg-beli')">
+          <span class="grp-ico">🛒</span><span class="grp-lbl">Pembelian</span><span class="grp-arr">▾</span>
+        </div>
+        <div class="sb-grp-body">
+          <div class="nav-item" data-page="purchaseorder" data-kw="purchase order po surat pesanan">
+            <span class="ni-ico">📝</span><span class="ni-lbl">Purchase Order</span>
+          </div>
+          <div class="nav-item" data-page="pembelian" data-kw="pembelian gabah faktur beli order nota">
+            <span class="ni-ico">🛒</span><span class="ni-lbl">Pembelian Gabah</span>
+          </div>
+          <div class="nav-item" data-page="hutangpiutang" data-kw="hutang supplier pelunasan bayar kartu">
+            <span class="ni-ico">💳</span><span class="ni-lbl">Hutang Supplier</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. PRODUKSI -->
+      <div class="sb-grp" id="sbg-prod" data-open="1">
+        <div class="sb-grp-hdr" onclick="sb16ToggleGrp('sbg-prod')">
+          <span class="grp-ico">🏭</span><span class="grp-lbl">Produksi</span><span class="grp-arr">▾</span>
+        </div>
+        <div class="sb-grp-body">
+          <div class="nav-item" data-page="produksi" data-kw="produksi batch giling gabah beras pk husker polisher">
+            <span class="ni-ico">⚙️</span><span class="ni-lbl">Batch Produksi</span>
+          </div>
+          <div class="nav-item" data-page="kartulot" data-kw="kartu lot trace traceability gabah beras pk">
+            <span class="ni-ico">🏷️</span><span class="ni-lbl">Kartu LOT</span>
+          </div>
+          <div class="nav-item" data-page="gudang" data-kw="mutasi stok gudang persediaan">
+            <span class="ni-ico">📦</span><span class="ni-lbl">Mutasi Stok</span>
+          </div>
+          <div class="nav-item" data-page="lotdashboard" data-kw="dashboard lot inventori">
+            <span class="ni-ico">📊</span><span class="ni-lbl">Dashboard LOT</span>
+          </div>
+          <div class="nav-item" data-page="supplieranalysis" data-kw="analisis supplier rendemen gabah kualitas">
+            <span class="ni-ico">🔬</span><span class="ni-lbl">Analisis Produksi</span>
+          </div>
+          <div class="nav-item ni-sec" data-page="lottracking" data-kw="lot tracking batch riwayat">
+            <span class="ni-ico">🔍</span><span class="ni-lbl">Lot Tracking</span>
+          </div>
+          <div class="nav-item ni-sec" data-page="kartustok" data-kw="kartu stok per item mutasi saldo">
+            <span class="ni-ico">📋</span><span class="ni-lbl">Kartu Stok</span>
+          </div>
+          <div class="nav-item ni-sec" data-page="stockopname" data-kw="stock opname fisik penyesuaian selisih">
+            <span class="ni-ico">📝</span><span class="ni-lbl">Stock Opname</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. PENJUALAN -->
+      <div class="sb-grp" id="sbg-jual" data-open="1">
+        <div class="sb-grp-hdr" onclick="sb16ToggleGrp('sbg-jual')">
+          <span class="grp-ico">📤</span><span class="grp-lbl">Penjualan</span><span class="grp-arr">▾</span>
+        </div>
+        <div class="sb-grp-body">
+          <div class="nav-item" data-page="penjualan" data-kw="penjualan jual beras invoice faktur nota">
+            <span class="ni-ico">🧾</span><span class="ni-lbl">Penjualan</span>
+          </div>
+          <div class="nav-item" data-page="hutangpiutang" data-kw="piutang pelanggan tagihan riwayat">
+            <span class="ni-ico">💰</span><span class="ni-lbl">Piutang Pelanggan</span>
+          </div>
+          <div class="nav-item ni-sec" data-page="distribusi" data-kw="distribusi kirim pengiriman surat jalan armada">
+            <span class="ni-ico">🚚</span><span class="ni-lbl">Distribusi &amp; Kirim</span>
+          </div>
+          <div class="nav-item ni-sec" data-page="maklon" data-kw="maklon jasa giling titip bagi hasil">
+            <span class="ni-ico">🤝</span><span class="ni-lbl">Maklon</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6. KEUANGAN -->
+      <div class="sb-grp" id="sbg-keu" data-open="1">
+        <div class="sb-grp-hdr" onclick="sb16ToggleGrp('sbg-keu')">
+          <span class="grp-ico">💰</span><span class="grp-lbl">Keuangan</span><span class="grp-arr">▾</span>
+        </div>
+        <div class="sb-grp-body">
+          <div class="nav-item" data-page="kasbank" data-kw="kas bank tunai uang masuk keluar">
+            <span class="ni-ico">🏦</span><span class="ni-lbl">Kas &amp; Bank</span>
+          </div>
+          <div class="nav-item" data-page="jurnalumum" data-kw="jurnal umum debit kredit posting akuntansi">
+            <span class="ni-ico">📖</span><span class="ni-lbl">Jurnal Umum</span>
+          </div>
+          <div class="nav-item" data-page="bukubesar" data-kw="buku besar coa akun saldo">
+            <span class="ni-ico">📚</span><span class="ni-lbl">Buku Besar</span>
+          </div>
+          <div class="nav-item" data-page="neraca2" data-kw="neraca balance sheet aset kewajiban modal">
+            <span class="ni-ico">⚖️</span><span class="ni-lbl">Neraca</span>
+          </div>
+          <div class="nav-item" data-page="labarugi2" data-kw="laba rugi profit loss pendapatan biaya">
+            <span class="ni-ico">💹</span><span class="ni-lbl">Laba Rugi</span>
+          </div>
+          <div class="nav-item" data-page="aruskas" data-kw="arus kas cashflow operasional investasi">
+            <span class="ni-ico">💸</span><span class="ni-lbl">Arus Kas</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 7. LAPORAN -->
+      <div class="sb-grp" id="sbg-lap" data-open="0">
+        <div class="sb-grp-hdr" onclick="sb16ToggleGrp('sbg-lap')">
+          <span class="grp-ico">📊</span><span class="grp-lbl">Laporan</span><span class="grp-arr">▾</span>
+        </div>
+        <div class="sb-grp-body">
+          <div class="nav-item" data-page="bi" data-kw="dashboard kpi analitik grafik business intelligence">
+            <span class="ni-ico">📈</span><span class="ni-lbl">Dashboard KPI</span>
+          </div>
+          <div class="nav-item" data-page="laporan" data-kw="laporan produksi rekap produksi pembelian penjualan">
+            <span class="ni-ico">📋</span><span class="ni-lbl">Laporan Produksi</span>
+          </div>
+          <div class="nav-item" data-page="kartustok" data-kw="laporan stok kartu stok persediaan">
+            <span class="ni-ico">📦</span><span class="ni-lbl">Laporan Stok</span>
+          </div>
+          <div class="nav-item" data-page="supplier" data-kw="kartu supplier hutang riwayat">
+            <span class="ni-ico">🏪</span><span class="ni-lbl">Kartu Supplier</span>
+          </div>
+          <div class="nav-item" data-page="pelanggan" data-kw="kartu pelanggan piutang riwayat">
+            <span class="ni-ico">👥</span><span class="ni-lbl">Kartu Pelanggan</span>
+          </div>
+          <div class="nav-item ni-sec" data-page="neracasaldo" data-kw="neraca saldo trial balance">
+            <span class="ni-ico">⚖️</span><span class="ni-lbl">Neraca Saldo</span>
+          </div>
+          <div class="nav-item ni-sec" data-page="labarugi" data-kw="laba rugi manajemen">
+            <span class="ni-ico">📉</span><span class="ni-lbl">L/R Manajemen</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 8. PENGATURAN -->
+      <div class="sb-grp" id="sbg-set" data-open="0">
+        <div class="sb-grp-hdr" onclick="sb16ToggleGrp('sbg-set')">
+          <span class="grp-ico">⚙️</span><span class="grp-lbl">Pengaturan</span><span class="grp-arr">▾</span>
+        </div>
+        <div class="sb-grp-body">
+          <div class="nav-item" data-page="backupenterprise" data-kw="backup data simpan cloud restore">
+            <span class="ni-ico">💾</span><span class="ni-lbl">Backup Data</span>
+          </div>
+          <div class="nav-item" data-page="backupenterprise" data-kw="restore data pulihkan">
+            <span class="ni-ico">🔄</span><span class="ni-lbl">Restore Data</span>
+          </div>
+          <div class="nav-item" data-page="usermgmt" data-kw="pengaturan user pengguna akun admin password">
+            <span class="ni-ico">👤</span><span class="ni-lbl">Pengaturan</span>
+          </div>
+          <div class="nav-item" data-page="audittrail" data-kw="profil audit trail log aktivitas riwayat">
+            <span class="ni-ico">📜</span><span class="ni-lbl">Profil &amp; Log</span>
+          </div>
+          <div class="nav-item ni-sec" data-page="maintenance" data-kw="maintenance mesin perawatan service">
+            <span class="ni-ico">🔧</span><span class="ni-lbl">Maintenance Mesin</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search no results -->
+      <div class="sb-no-results" id="sb16NoResults" style="display:none;">
+        Tidak ada menu yang cocok 🔍
+      </div>
+
+    </nav>
+    <!-- ── Footer ── -->
+    <div class="sb-foot">
+      <div class="sb-foot-info">
+        <div class="sb-foot-user" id="userInfo">—</div>
+        <div class="sb-foot-store" id="sb16Store">Storage: —</div>
+      </div>
+      <div class="sb-foot-btns">
+        <button class="sb-btn" id="darkModeToggle" onclick="toggleDarkMode()" title="Dark Mode">🌙</button>
+        <button class="sb-btn" id="installAppBtn" onclick="installApp()" style="display:none;" title="Install App">📲</button>
+        <button class="sb-btn" onclick="exportData()" title="Ekspor JSON">⬇</button>
+        <button class="sb-btn" onclick="document.getElementById('importFile').click()" title="Impor JSON">⬆</button>
+        <button class="sb-btn sb-btn-out" onclick="logout()" title="Keluar">⏻</button>
+      </div>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+    </div>
+
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div style="display:flex; align-items:center; gap:12px;">
+        <button class="menu-toggle" onclick="toggleSidebar()" aria-label="Menu">☰</button>
+        <div>
+          <div class="breadcrumb" id="topBreadcrumb">Ringkasan</div>
+          <h1 id="topTitle">Dashboard</h1>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="topbar-date mono" id="topDate"></div>
+      </div>
+    </div>
+    <div class="content" id="content">
+      <!-- Pages injected here -->
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="action-sheet-overlay" id="asOverlay" style="display:none;" onclick="closeActionSheet()"></div>
+<div class="action-sheet" id="actionSheet" style="display:none;"></div>
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modalBody"></div>
+</div>
+
+<script src="app.js"></script>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════════
+   SPRINT 16B — SIDEBAR JS
+   ═══════════════════════════════════════════════════════════════════ */
+
+/** Toggle group expand/collapse */
+function sb16ToggleGrp(id){
+  const grp = document.getElementById(id);
+  if(!grp) return;
+  const open = grp.getAttribute('data-open')==='1';
+  grp.setAttribute('data-open', open?'0':'1');
+  // Persist state
+  try{
+    const states = JSON.parse(localStorage.getItem('_sb16States')||'{}');
+    states[id] = !open;
+    localStorage.setItem('_sb16States', JSON.stringify(states));
+  }catch(e){}
+}
+
+/** Restore group states from localStorage */
+function sb16RestoreStates(){
+  try{
+    const states = JSON.parse(localStorage.getItem('_sb16States')||'{}');
+    Object.entries(states).forEach(([id,open])=>{
+      const grp = document.getElementById(id);
+      if(grp) grp.setAttribute('data-open', open?'1':'0');
+    });
+  }catch(e){}
+}
+
+/** Search sidebar menu */
+function sb16Search(q){
+  const query = (q||'').trim().toLowerCase();
+  const clearBtn = document.getElementById('sb16SearchX');
+  if(clearBtn) clearBtn.style.display = query ? 'block' : 'none';
+
+  const items  = document.querySelectorAll('#sb16Nav .nav-item');
+  const groups = document.querySelectorAll('#sb16Nav .sb-grp');
+  const noRes  = document.getElementById('sb16NoResults');
+
+  if(!query){
+    // Show all
+    items.forEach(i=>{ i.classList.remove('sb-hidden'); });
+    groups.forEach(g=>{ g.classList.remove('sb-hidden'); });
+    if(noRes) noRes.style.display='none';
+    return;
+  }
+
+  let anyMatch = false;
+  // Check each item
+  items.forEach(item=>{
+    const kw  = (item.getAttribute('data-kw')||'').toLowerCase();
+    const lbl = (item.querySelector('.ni-lbl')?.textContent||'').toLowerCase();
+    const match = lbl.includes(query) || kw.includes(query);
+    item.classList.toggle('sb-hidden', !match);
+    if(match) anyMatch = true;
+  });
+
+  // Show/hide groups based on whether they have visible children
+  groups.forEach(grp=>{
+    const hasVisible = [...grp.querySelectorAll('.nav-item')]
+      .some(i=>!i.classList.contains('sb-hidden'));
+    grp.classList.toggle('sb-hidden', !hasVisible);
+    if(hasVisible) grp.setAttribute('data-open','1');
+  });
+
+  if(noRes) noRes.style.display = anyMatch?'none':'block';
+}
+
+function sb16SearchClear(){
+  const inp = document.getElementById('sb16Search');
+  if(inp){ inp.value=''; sb16Search(''); inp.focus(); }
+}
+
+/** Update footer storage info */
+function sb16UpdateStore(){
+  try{
+    let size = 0;
+    for(const k in localStorage){ if(localStorage.hasOwnProperty(k)){ size += localStorage.getItem(k).length * 2; } }
+    const mb = (size/1024/1024).toFixed(2);
+    const el = document.getElementById('sb16Store');
+    if(el) el.textContent = `Storage: ${mb} MB / ~5 MB`;
+  }catch(e){}
+}
+
+/** Auto-expand the group that contains the active page */
+function sb16ActivateGroup(page){
+  document.querySelectorAll('#sb16Nav .sb-grp').forEach(grp=>{
+    const hasActive = [...grp.querySelectorAll('.nav-item')]
+      .some(i=>i.getAttribute('data-page')===page);
+    if(hasActive) grp.setAttribute('data-open','1');
+  });
+}
+
+/** Swipe to open sidebar on mobile */
+(function sb16Swipe(){
+  let startX=0, startTime=0;
+  document.addEventListener('touchstart', e=>{
+    startX = e.touches[0].clientX;
+    startTime = Date.now();
+  }, {passive:true});
+  document.addEventListener('touchend', e=>{
+    const dx = e.changedTouches[0].clientX - startX;
+    const dt = Date.now() - startTime;
+    if(startX < 30 && dx > 60 && dt < 400){
+      if(typeof toggleSidebar==='function') toggleSidebar(true);
+    }
+  }, {passive:true});
+})();
+
+/** Initialize sidebar on DOM ready */
+document.addEventListener('DOMContentLoaded', function(){
+  sb16RestoreStates();
+  sb16UpdateStore();
+  setInterval(sb16UpdateStore, 30000);
+});
+
+/** Hook into navigateTo to activate correct group */
+(function(){
+  const _origBuildNav = typeof buildNav === 'function' ? buildNav : null;
+  // Patch will be applied after app.js loads
+  document.addEventListener('DOMContentLoaded', function(){
+    // Add observer for active nav-item changes
+    const observer = new MutationObserver(function(){
+      const active = document.querySelector('#sb16Nav .nav-item.active');
+      if(active) sb16ActivateGroup(active.getAttribute('data-page')||'');
+    });
+    const nav = document.getElementById('sb16Nav');
+    if(nav) observer.observe(nav, {attributes:true, subtree:true, attributeFilter:['class']});
+  });
+})();
+</script>
+
+</body>
